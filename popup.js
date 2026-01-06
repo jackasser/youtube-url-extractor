@@ -94,33 +94,48 @@ document.addEventListener('DOMContentLoaded', () => {
         copyBtn.disabled = checkedCount === 0;
     }
 
-    // Communication with Content Script
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-        if (!tabs[0]?.id) return;
+    const refreshBtn = document.getElementById('refreshBtn');
 
-        chrome.tabs.sendMessage(tabs[0].id, { action: "getURLs" }, (response) => {
-            if (chrome.runtime.lastError) {
-                statusDiv.textContent = "Please reload the page.";
-                urlList.innerHTML = '<li class="empty-message">Error connecting. Reload page.</li>';
-                return;
-            }
+    // Scan for videos on current page
+    function scanVideos() {
+        statusDiv.textContent = 'Scanning...';
+        urlList.innerHTML = ''; // Clear list while scanning
+        
+        chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+            if (!tabs[0]?.id) return;
 
-            if (response && response.urls) {
-                // Determine if we got objects or just strings (fallback for old content.js if not reloaded)
-                const data = response.urls;
-                if (data.length > 0 && typeof data[0] === 'string') {
-                    // Convert old string format to object format temporarily
-                    const converted = data.map(url => ({
-                        url: url,
-                        title: "Reload page for title",
-                        thumbnail: ""
-                    }));
-                    renderList(converted);
-                } else {
-                    renderList(data);
+            chrome.tabs.sendMessage(tabs[0].id, { action: "getURLs" }, (response) => {
+                if (chrome.runtime.lastError) {
+                    statusDiv.textContent = "Please reload the page.";
+                    urlList.innerHTML = '<li class="empty-message">Error connecting. Reload page.</li>';
+                    return;
                 }
-            }
+
+                if (response && response.urls) {
+                    // Determine if we got objects or just strings (fallback for old content.js if not reloaded)
+                    const data = response.urls;
+                    if (data.length > 0 && typeof data[0] === 'string') {
+                        // Convert old string format to object format temporarily
+                        const converted = data.map(url => ({
+                            url: url,
+                            title: "Reload page for title",
+                            thumbnail: ""
+                        }));
+                        renderList(converted);
+                    } else {
+                        renderList(data);
+                    }
+                }
+            });
         });
+    }
+
+    // Initial scan
+    scanVideos();
+
+    // Refresh button listener
+    refreshBtn.addEventListener('click', () => {
+        scanVideos();
     });
 
     // Button Listeners

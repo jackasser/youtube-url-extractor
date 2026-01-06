@@ -25,6 +25,7 @@ A Chrome extension designed to extract video URLs from YouTube pages (e.g., sear
 
 ### 5. Display & Copy
 - `popup.js` displays the number of URLs received and renders them as a list.
+- If more videos are loaded (e.g., by scrolling), click the "Refresh" button to update the list.
 - When the user clicks the "Copy All to Clipboard" button, the list of URLs is written to the clipboard as newline-separated text.
 
 ```mermaid
