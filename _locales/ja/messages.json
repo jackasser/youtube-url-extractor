@@ -1,0 +1,186 @@
+{
+    "appName": {
+        "message": "YouTube URL Extractor for NotebookML",
+        "description": "アプリケーション名"
+    },
+    "appDesc": {
+        "message": "YouTubeの動画URLを抽出し、サイドパネルのリストに保存します。",
+        "description": "アプリケーションの説明"
+    },
+    "headerTitle": {
+        "message": "URL コレクター",
+        "description": "サイドパネルのヘッダータイトル"
+    },
+    "scanBtn": {
+        "message": "タブから一括取得",
+        "description": "現在のタブをスキャンするボタン"
+    },
+    "addThisBtn": {
+        "message": "この動画を追加",
+        "description": "現在再生中の動画を追加するボタン"
+    },
+    "scrollExtractBtn": {
+        "message": "すべて取得",
+        "description": "自動スクロールで全件取得するボタン"
+    },
+    "stopBtn": {
+        "message": "停止",
+        "description": "スキャンを停止するボタン"
+    },
+    "limitLabel": {
+        "message": "上限:",
+        "description": "取得件数上限のラベル"
+    },
+    "limitTooltip": {
+        "message": "0は無制限",
+        "description": "上限入力欄のツールチップ"
+    },
+    "clearBtn": {
+        "message": "リストをクリア",
+        "description": "リストを消去するボタン"
+    },
+    "notebookBtn": {
+        "message": "NotebookML を開く",
+        "description": "NotebookMLを開くボタン"
+    },
+    "selectAllBtn": {
+        "message": "全選択",
+        "description": "全て選択するボタン"
+    },
+    "deselectAllBtn": {
+        "message": "全解除",
+        "description": "全選択を解除するボタン"
+    },
+    "copyBtn": {
+        "message": "選択したURLをコピー",
+        "description": "選択したURLをコピーするボタン"
+    },
+    "copyBtnCount": {
+        "message": "選択したURLをコピー ($COUNT$)",
+        "description": "件数付きのコピーボタン",
+        "placeholders": {
+            "count": {
+                "content": "$1"
+            }
+        }
+    },
+    "copyBtnCopied": {
+        "message": "完了！",
+        "description": "コピー完了後のテキスト"
+    },
+    "statusReady": {
+        "message": "準備完了",
+        "description": "初期ステータス"
+    },
+    "statusScanning": {
+        "message": "スキャン中...",
+        "description": "スキャン中のステータス"
+    },
+    "statusGettingVideo": {
+        "message": "動画を取得中...",
+        "description": "単一動画取得中のステータス"
+    },
+    "statusScanningComplete": {
+        "message": "完了: $COUNT$ 件の動画が見つかりました",
+        "description": "スキャン完了ステータス",
+        "placeholders": {
+            "count": {
+                "content": "$1"
+            }
+        }
+    },
+    "statusScanningProgress": {
+        "message": "自動スクロール中... ($COUNT$$LIMIT$件)",
+        "description": "スキャン進捗ステータス",
+        "placeholders": {
+            "count": {
+                "content": "$1"
+            },
+            "limit": {
+                "content": "$2"
+            }
+        }
+    },
+    "statusScanningStarted": {
+        "message": "自動スクロール中... (0件)$LIMIT$",
+        "description": "スキャン開始ステータス",
+        "placeholders": {
+            "limit": {
+                "content": "$1"
+            }
+        }
+    },
+    "statusScanningWaiting": {
+        "message": "スクロールしながら動画を探しています。しばらくお待ちください...",
+        "description": "スキャン待機メッセージ"
+    },
+    "statusNoTab": {
+        "message": "アクティブなタブがありません。",
+        "description": "タブが見つからない場合"
+    },
+    "statusNotYouTube": {
+        "message": "YouTubeページではありません。",
+        "description": "YouTube以外の場合"
+    },
+    "statusScanCancelled": {
+        "message": "クリアによってスキャンがキャンセルされました。",
+        "description": "スキャン中断時"
+    },
+    "statusReload": {
+        "message": "エラー: ページを再読み込みしてください。",
+        "description": "リロードが必要なエラー"
+    },
+    "statusNoVideos": {
+        "message": "動画が見つかりませんでした。",
+        "description": "動画が見つからない場合"
+    },
+    "statusAddedCurVideo": {
+        "message": "現在の動画を追加しました。",
+        "description": "単一動画追加成功"
+    },
+    "statusVideoExists": {
+        "message": "リストに既に存在します。",
+        "description": "重複している場合"
+    },
+    "statusAddedCount": {
+        "message": "$ADDED$ 件追加しました。(合計: $TOTAL$)",
+        "description": "スキャン結果",
+        "placeholders": {
+            "added": {
+                "content": "$1"
+            },
+            "total": {
+                "content": "$2"
+            }
+        }
+    },
+    "statusEmptyList": {
+        "message": "まだ動画がありません。<br>「タブから一括取得」をクリックして追加してください。",
+        "description": "リスト空時の表示"
+    },
+    "statusListCount": {
+        "message": "リスト内: $COUNT$ 動画",
+        "description": "フッターステータス",
+        "placeholders": {
+            "count": {
+                "content": "$1"
+            }
+        }
+    },
+    "confirmClear": {
+        "message": "リストを全て削除しますか？",
+        "description": "クリア確認ダイアログ"
+    },
+    "timeoutMessage": {
+        "message": "タイムアウトしました。ページを再読み込みしてください。",
+        "description": "タイムアウトエラー"
+    },
+    "connectionLostMessage": {
+        "message": "接続が切れました。再接続を試みます...",
+        "description": "接続切れログ"
+    },
+    "connectionFailedMessage": {
+        "message": "接続に失敗しました。ページを再読み込みしてください。",
+        "description": "接続失敗エラー"
+    }
+}

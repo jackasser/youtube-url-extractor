@@ -66,6 +66,21 @@
             text-decoration: underline;
         }
 
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-right: 10px;
+        }
+
+        .num-input {
+            width: 50px;
+            padding: 2px 5px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+
         #status {
             text-align: center;
             margin-bottom: 10px;
@@ -154,9 +169,12 @@
     <div class="header">
         <h2>Found Videos</h2>
         <div class="controls">
-            <button id="refreshBtn" class="text-btn" style="margin-right: 5px;">Refresh</button>
-            <button id="selectAllBtn" class="text-btn">Select All</button>
-            <button id="deselectAllBtn" class="text-btn">Deselect All</button>
+            <div class="input-group">
+                <span style="font-size: 11px; color: #666;">上限:</span>
+                <input type="number" id="maxCountInput" class="num-input" value="50" min="0" title="0は無制限">
+            </div>
+            <button id="scrollExtractBtn" class="text-btn" style="color: #28a745; font-weight: bold;">すべて取得</button>
+            <button id="refreshBtn" class="text-btn">Refresh</button>
         </div>
     </div>
 

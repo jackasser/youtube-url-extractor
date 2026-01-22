@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>YouTube URL Extractor</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 10px;
+            background-color: #f9f9f9;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .header {
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            margin: 0 0 10px 0;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .controls {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        button {
+            cursor: pointer;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            background-color: #fff;
+            padding: 5px 10px;
+            font-size: 12px;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #eee;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 5px;
+            padding: 0 5px;
+        }
+
+        .num-input {
+            width: 50px;
+            padding: 2px 5px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+
+        button.primary-btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 10px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        button.primary-btn:hover {
+            background-color: #0056b3;
+        }
+
+        button.danger-btn {
+            color: #dc3545;
+            border-color: #dc3545;
+        }
+
+        button.danger-btn:hover {
+            background-color: #fff5f5;
+        }
+
+        #status {
+            text-align: center;
+            margin-bottom: 5px;
+            font-size: 12px;
+            color: #666;
+            min-height: 1.5em;
+        }
+
+        #urlList {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+            flex: 1;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: white;
+        }
+
+        .video-item {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .video-item:last-child {
+            border-bottom: none;
+        }
+
+        .video-item:hover {
+            background-color: #f5f5f5;
+        }
+
+        .video-checkbox {
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .video-thumb {
+            width: 80px;
+            height: 45px;
+            object-fit: cover;
+            border-radius: 3px;
+            margin-right: 10px;
+            background-color: #eee;
+        }
+
+        .video-info {
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .video-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 2px;
+        }
+
+        .video-url {
+            font-size: 10px;
+            color: #888;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .empty-message {
+            padding: 20px;
+            text-align: center;
+            color: #999;
+        }
+
+        .footer {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h2 data-i18n="headerTitle">URL Collector</h2>
+        <div class="controls">
+            <button id="scanBtn" data-i18n="scanBtn">Scan Active Tab</button>
+            <button id="addThisBtn" style="background-color: #e7f5ff; border: 1px solid #18f;"
+                data-i18n="addThisBtn">Add This Video</button>
+            <button id="clearBtn" class="danger-btn" data-i18n="clearBtn">Clear List</button>
+        </div>
+        <div class="controls" style="align-items: center;">
+            <div class="input-group">
+                <span style="font-size: 11px; color: #666;" data-i18n="limitLabel">Limit:</span>
+                <input type="number" id="maxCountInput" class="num-input" value="50" min="0"
+                    data-i18n-title="limitTooltip">
+            </div>
+            <button id="scrollExtractBtn"
+                style="flex:1; background-color: #fff; border: 1px solid #28a745; color: #28a745; font-weight: bold;"
+                data-i18n="scrollExtractBtn">Get All (Scroll)</button>
+            <button id="stopBtn"
+                style="display:none; flex:1; background-color: #fff; border: 1px solid #dc3545; color: #dc3545; font-weight: bold;"
+                data-i18n="stopBtn">Stop</button>
+        </div>
+        <div class="controls">
+            <button id="notebookBtn" style="flex:1;" data-i18n="notebookBtn">Open NotebookML</button>
+        </div>
+    </div>
+
+    <div id="status" data-i18n="statusReady">Ready</div>
+
+    <ul id="urlList"></ul>
+
+    <div class="footer">
+        <div class="controls" style="justify-content: space-between;">
+            <button id="selectAllBtn" data-i18n="selectAllBtn">Select All</button>
+            <button id="deselectAllBtn" data-i18n="deselectAllBtn">Deselect All</button>
+        </div>
+        <button id="copyBtn" class="primary-btn" data-i18n="copyBtn">Copy Selected</button>
+    </div>
+
+    <script src="sidepanel.js"></script>
+</body>
+
+</html>

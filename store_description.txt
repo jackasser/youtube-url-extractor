@@ -1,0 +1,42 @@
+[Japanese / 日本語]
+
+■ タイトル
+YouTube URL Extractor for NotebookML
+
+■ 概要
+現在開いているYouTubeタブから動画URLを一括で抽出し、NotebookMLなどで活用できるリストを作成します。
+
+■ 詳細説明
+YouTubeの検索結果、チャンネルの動画一覧、プレイリストなどから、表示されている動画のURLをワンクリックで一括抽出できるChrome拡張機能です。
+抽出したURLはサイドパネルにリスト化され、必要なものだけを選んでクリップボードにコピーできます。
+GoogleのNotebookMLにYouTube動画をソースとして登録する際などに、URLを一つずつコピー＆ペーストする手間を省けます。
+
+主な機能:
+- タブから一括取得: 現在のタブに表示されている動画を自動検出しリストに追加します。
+- ショート動画対応: YouTubeショートのURLも通常の動画URLとして抽出・変換します。
+- 現在の動画を追加: 再生中の動画をピンポイントで追加できます。
+- 選択してコピー: リストから動画を選んで、URLをまとめてコピーできます。
+- データ保存: リストの内容はブラウザに保存されるため、タブを閉じても消えません。
+
+
+------------------------------------------------------------------
+
+[English / 英語]
+
+■ Title
+YouTube URL Extractor for NotebookML
+
+■ Summary
+Extracts video URLs from your active YouTube tab to a persistent list, ready for NotebookML.
+
+■ Description
+This Chrome extension allows you to extract YouTube video URLs in bulk from search results, channel video lists, playlists, and more with just a single click.
+The extracted URLs are organized in a side panel, where you can select specific videos and copy their URLs to your clipboard.
+This tool is perfect for users who need to import multiple YouTube videos into tools like Google NotebookML, saving you the hassle of copying and pasting URLs one by one.
+
+Key Features:
+- Batch Scan: Automatically detects and adds videos from the current tab to your list.
+- Shorts Support: Fully supports YouTube Shorts, converting them to standard video URLs.
+- Add Current Video: Easily add the video currently playing to your list.
+- Copy Selected: Select specific videos from your list and copy their URLs in bulk.
+- Persistent Storage: Your list is automatically saved in the browser, so it remains safe even if you close the tab.

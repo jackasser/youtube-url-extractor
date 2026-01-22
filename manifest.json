@@ -1,26 +1,42 @@
 {
   "manifest_version": 3,
-  "name": "YouTube URL Extractor for NotebookML",
-  "version": "1.1",
-  "description": "Extracts YouTube video URLs from the current page for use with NotebookML.",
-  "permissions": ["activeTab", "scripting"],
+  "name": "__MSG_appName__",
+  "default_locale": "en",
+  "version": "1.14",
+  "description": "__MSG_appDesc__",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "sidePanel",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
   "action": {
-    "default_popup": "popup.html",
+    "default_title": "Open Video List",
     "default_icon": {
       "16": "images/icon16.png",
       "48": "images/icon48.png",
       "128": "images/icon128.png"
     }
   },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
   "icons": {
-      "16": "images/icon16.png",
-      "48": "images/icon48.png",
-      "128": "images/icon128.png"
+    "16": "images/icon16.png",
+    "48": "images/icon48.png",
+    "128": "images/icon128.png"
   },
   "content_scripts": [
     {
-      "matches": ["*://*.youtube.com/*"],
-      "js": ["content.js"]
+      "matches": [
+        "*://*.youtube.com/*"
+      ],
+      "js": [
+        "content.js"
+      ]
     }
   ]
 }

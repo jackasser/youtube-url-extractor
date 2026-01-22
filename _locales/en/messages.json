@@ -1,0 +1,186 @@
+{
+    "appName": {
+        "message": "YouTube URL Extractor for NotebookML",
+        "description": "The name of the application"
+    },
+    "appDesc": {
+        "message": "Extracts YouTube video URLs to a persistent side panel list.",
+        "description": "The description of the application"
+    },
+    "headerTitle": {
+        "message": "URL Collector",
+        "description": "Header title in the side panel"
+    },
+    "scanBtn": {
+        "message": "Scan Active Tab",
+        "description": "Button to scan the current tab"
+    },
+    "addThisBtn": {
+        "message": "Add This Video",
+        "description": "Button to add the currently playing video"
+    },
+    "scrollExtractBtn": {
+        "message": "Get All (Scroll)",
+        "description": "Button to extract all via scroll"
+    },
+    "stopBtn": {
+        "message": "Stop",
+        "description": "Button to stop scanning"
+    },
+    "limitLabel": {
+        "message": "Limit:",
+        "description": "Label for the limit input"
+    },
+    "limitTooltip": {
+        "message": "0 for unlimited",
+        "description": "Tooltip for limit input"
+    },
+    "clearBtn": {
+        "message": "Clear List",
+        "description": "Button to clear the list"
+    },
+    "notebookBtn": {
+        "message": "Open NotebookML",
+        "description": "Button to open NotebookML"
+    },
+    "selectAllBtn": {
+        "message": "Select All",
+        "description": "Button to select all items"
+    },
+    "deselectAllBtn": {
+        "message": "Deselect All",
+        "description": "Button to deselect all items"
+    },
+    "copyBtn": {
+        "message": "Copy Selected",
+        "description": "Button to copy selected URLs"
+    },
+    "copyBtnCount": {
+        "message": "Copy Selected ($COUNT$)",
+        "description": "Button text with count",
+        "placeholders": {
+            "count": {
+                "content": "$1"
+            }
+        }
+    },
+    "copyBtnCopied": {
+        "message": "Copied!",
+        "description": "Button text after copying"
+    },
+    "statusReady": {
+        "message": "Ready",
+        "description": "Initial status message"
+    },
+    "statusScanning": {
+        "message": "Scanning...",
+        "description": "Status when scanning"
+    },
+    "statusGettingVideo": {
+        "message": "Getting video...",
+        "description": "Status when single fetching"
+    },
+    "statusScanningComplete": {
+        "message": "Complete: Found $COUNT$ videos",
+        "description": "Scan complete status",
+        "placeholders": {
+            "count": {
+                "content": "$1"
+            }
+        }
+    },
+    "statusScanningProgress": {
+        "message": "Scrolling... ($COUNT$$LIMIT$ videos)",
+        "description": "Scan progress status",
+        "placeholders": {
+            "count": {
+                "content": "$1"
+            },
+            "limit": {
+                "content": "$2"
+            }
+        }
+    },
+    "statusScanningStarted": {
+        "message": "Scrolling... (0 videos)$LIMIT$",
+        "description": "Scan started status",
+        "placeholders": {
+            "limit": {
+                "content": "$1"
+            }
+        }
+    },
+    "statusScanningWaiting": {
+        "message": "Scanning while scrolling. Please wait...",
+        "description": "Scan waiting message"
+    },
+    "statusNoTab": {
+        "message": "No active tab.",
+        "description": "Error when no tab found"
+    },
+    "statusNotYouTube": {
+        "message": "Not a YouTube page.",
+        "description": "Error when not on YouTube"
+    },
+    "statusScanCancelled": {
+        "message": "Scan cancelled by Clear.",
+        "description": "Status when clear interrupts scan"
+    },
+    "statusReload": {
+        "message": "Error: Reload the YouTube page first.",
+        "description": "General reload error"
+    },
+    "statusNoVideos": {
+        "message": "No videos found on this page.",
+        "description": "Status when scan finds nothing"
+    },
+    "statusAddedCurVideo": {
+        "message": "Added current video.",
+        "description": "Success message for single video"
+    },
+    "statusVideoExists": {
+        "message": "Video already in list.",
+        "description": "Message when video exists"
+    },
+    "statusAddedCount": {
+        "message": "Added $ADDED$ new videos. (Total: $TOTAL$)",
+        "description": "Scan result message",
+        "placeholders": {
+            "added": {
+                "content": "$1"
+            },
+            "total": {
+                "content": "$2"
+            }
+        }
+    },
+    "statusEmptyList": {
+        "message": "No videos collected yet.<br>Click \"Scan Active Tab\" to add videos.",
+        "description": "Empty list placeholder"
+    },
+    "statusListCount": {
+        "message": "$COUNT$ videos in list",
+        "description": "Footer status",
+        "placeholders": {
+            "count": {
+                "content": "$1"
+            }
+        }
+    },
+    "confirmClear": {
+        "message": "Clear all collected videos?",
+        "description": "Confirmation dialog for clearing list"
+    },
+    "timeoutMessage": {
+        "message": "Timeout. Please RELOAD the YouTube page.",
+        "description": "Timeout error message"
+    },
+    "connectionLostMessage": {
+        "message": "Connection lost. Attempting to re-inject content script...",
+        "description": "Log message for connection lost"
+    },
+    "connectionFailedMessage": {
+        "message": "Connection failed. Please RELOAD the YouTube page.",
+        "description": "Final connection failure message"
+    }
+}

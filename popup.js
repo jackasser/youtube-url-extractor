@@ -4,6 +4,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const copyBtn = document.getElementById('copyBtn');
     const selectAllBtn = document.getElementById('selectAllBtn');
     const deselectAllBtn = document.getElementById('deselectAllBtn');
+    const scrollExtractBtn = document.getElementById('scrollExtractBtn');
+    const maxCountInput = document.getElementById('maxCountInput');
 
     let allVideos = [];
 
@@ -100,7 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function scanVideos() {
         statusDiv.textContent = 'Scanning...';
         urlList.innerHTML = ''; // Clear list while scanning
-        
+
         chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
             if (!tabs[0]?.id) return;
 
@@ -136,6 +138,48 @@ document.addEventListener('DOMContentLoaded', () => {
     // Refresh button listener
     refreshBtn.addEventListener('click', () => {
         scanVideos();
+    });
+
+    // Auto-scroll and extract listener
+    scrollExtractBtn.addEventListener('click', () => {
+        const maxCount = parseInt(maxCountInput.value, 10) || 0;
+        const limitText = maxCount > 0 ? ` (上限 ${maxCount}件)` : ' (無制限)';
+
+        statusDiv.textContent = `自動スクロール中... (0件)${limitText}`;
+        scrollExtractBtn.disabled = true;
+        refreshBtn.disabled = true;
+        urlList.innerHTML = '<li class="empty-message">スクロールしながら動画を探しています。しばらくお待ちください...</li>';
+
+        chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+            if (!tabs[0]?.id) return;
+
+            chrome.tabs.sendMessage(tabs[0].id, {
+                action: "startAutoScroll",
+                maxCount: maxCount
+            }, (response) => {
+                scrollExtractBtn.disabled = false;
+                refreshBtn.disabled = false;
+
+                if (chrome.runtime.lastError) {
+                    statusDiv.textContent = "Error: " + chrome.runtime.lastError.message;
+                    return;
+                }
+
+                if (response && response.urls) {
+                    renderList(response.urls);
+                    statusDiv.textContent = `完了: ${response.urls.length} 件の動画が見つかりました`;
+                }
+            });
+        });
+    });
+
+    // Listen for progress messages from content script
+    chrome.runtime.onMessage.addListener((request) => {
+        if (request.action === "scrollProgress") {
+            const maxCount = parseInt(maxCountInput.value, 10) || 0;
+            const limitText = maxCount > 0 ? ` / ${maxCount}` : '';
+            statusDiv.textContent = `自動スクロール中... (${request.count}${limitText}件)`;
+        }
     });
 
     // Button Listeners
