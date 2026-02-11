@@ -1,13 +1,13 @@
-# YouTube URL Extractor for NotebookML
+# NotebookLM YouTube Companion
 
-YouTube URL Extractor は、現在開いているYouTubeのタブから動画URLを一括で抽出し、NotebookMLへの入力を補助するためのChrome拡張機能です。
+YouTube URL Extractor は、現在開いているYouTubeのタブから動画URLを一括で抽出し、NotebookLMへの入力を補助するためのChrome拡張機能です。
 
 ## 主な機能
 
 *   **一括スキャン**: 現在のYouTubeタブ（検索結果、チャンネルの動画一覧、プレイリストなど）から動画URLを一括で抽出します。
 *   **ショート動画対応**: 通常の動画だけでなく、YouTubeショートのURLも抽出・変換して保存できます。
 *   **個別追加**: 現在再生中の動画を個別にリストに追加することも可能です。
-*   **選択コピー**: 抽出したリストから必要な動画だけを選択し、クリップボードにコピーできます。NotebookMLに貼り付けるのに最適です。
+*   **選択コピー**: 抽出したリストから必要な動画だけを選択し、クリップボードにコピーできます。NotebookLMに貼り付けるのに最適です。
 *   **永続保存**: リストの内容はブラウザに保存されるため、タブを閉じてもデータは保持されます。
 *   **多言語対応**: 日本語と英語に対応しています（ブラウザの言語設定に合わせて自動切り替え）。
 
@@ -25,7 +25,7 @@ YouTube URL Extractor は、現在開いているYouTubeのタブから動画URL
 3.  **「タブから一括取得」** (Scan Active Tab) ボタンをクリックします。
 4.  検出された動画がリストに追加されます。
 5.  必要な動画にチェックを入れ、**「選択等をコピー」** (Copy Selected) ボタンをクリックします。
-6.  コピーされたURLをNotebookMLなどのツールに貼り付けます。
+6.  コピーされたURLをNotebookLMなどのツールに貼り付けます。
 
 ## トラブルシューティング
 
@@ -35,12 +35,12 @@ YouTube URL Extractor は、現在開いているYouTubeのタブから動画URL
 ---
 ## For English Users
 
-**YouTube URL Extractor for NotebookML** helps you extract video URLs from your active YouTube tab efficiently.
+**NotebookLM YouTube Companion** helps you extract video URLs from your active YouTube tab efficiently.
 
 ### Key Features
 *   **Batch Scan**: Extract URLs from search results, channel videos, or playlists.
 *   **Shorts Support**: Fully supports YouTube Shorts URLs.
 *   **Add Current Video**: Add the video currently playing to your list.
-*   **Copy Selected**: Copy checked URLs to clipboard for easy pasting into NotebookML.
+*   **Copy Selected**: Copy checked URLs to clipboard for easy pasting into NotebookLM.
 *   **Persistent Storage**: Your list is saved automatically.
 *   **i18n**: Supports English and Japanese.

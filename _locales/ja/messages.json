@@ -1,10 +1,10 @@
 {
     "appName": {
-        "message": "YouTube URL Extractor for NotebookML",
+        "message": "NotebookLM YouTube Companion",
         "description": "アプリケーション名"
     },
     "appDesc": {
-        "message": "YouTubeの動画URLを抽出し、サイドパネルのリストに保存します。",
+        "message": "YouTubeの動画URLを抽出し、NotebookLMへの入力を補助するためにサイドパネルに保存します。",
         "description": "アプリケーションの説明"
     },
     "headerTitle": {
@@ -40,8 +40,8 @@
         "description": "リストを消去するボタン"
     },
     "notebookBtn": {
-        "message": "NotebookML を開く",
-        "description": "NotebookMLを開くボタン"
+        "message": "NotebookLM を開く",
+        "description": "NotebookLMを開くボタン"
     },
     "selectAllBtn": {
         "message": "全選択",
@@ -113,6 +113,10 @@
     "statusScanningWaiting": {
         "message": "スクロールしながら動画を探しています。しばらくお待ちください...",
         "description": "スキャン待機メッセージ"
+    },
+    "statusScanningPaused": {
+        "message": "スキャン一時停止中 (タブが非表示です)...",
+        "description": "タブがバックグラウンドにあるためスキャン一時停止中のステータス"
     },
     "statusNoTab": {
         "message": "アクティブなタブがありません。",

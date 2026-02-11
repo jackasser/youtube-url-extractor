@@ -397,6 +397,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const maxCount = parseInt(maxCountInput.value, 10) || 0;
             const limitText = maxCount > 0 ? ` / ${maxCount}` : '';
             statusDiv.textContent = chrome.i18n.getMessage('statusScanningProgress', [request.count.toString(), limitText]);
+        } else if (request.action === "scrollPaused") {
+            statusDiv.textContent = chrome.i18n.getMessage('statusScanningPaused');
         }
     });
 });

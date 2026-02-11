@@ -1,9 +1,9 @@
-# YouTube URL Extractor
+# NotebookLM YouTube Companion (YouTube URL Extractor)
 
 [English](./README.md)
 
 ## 概要
-YouTubeのページ（検索結果やチャンネル動画一覧など）から動画URLを抽出し、クリップボードにコピーするためのChrome拡張機能です。NotebookMLなどのツールへの入力補助として使用します。
+YouTubeのページ（検索結果やチャンネル動画一覧など）から動画URLを抽出し、クリップボードにコピーするためのChrome拡張機能です。NotebookLMなどのツールへの入力補助として使用します。
 
 ## 処理フロー (Process Flow)
 
@@ -18,10 +18,10 @@ YouTubeのページ（検索結果やチャンネル動画一覧など）から�
 - **「すべて取得」** ボタンをクリックすると、ページが自動でスクロールされ、指定した件数に達するかページの最後まで動画をスキャンします。
 - 検出された動画がリストに追加されます。**「Refresh」** ボタンを押すと、現在画面に見えている動画のみを素早く再スキャンします。
 
-### 3. NotebookMLへ活用 (Usage)
-- **「Open NotebookML」** ボタンをクリックすると、新しいタブでNotebookMLが開きます。
+### 3. NotebookLMへ活用 (Usage)
+- **「Open NotebookLM」** ボタンをクリックすると、新しいタブでNotebookLMが開きます。
 - **「Copy Selected」** ボタンで、チェックを入れたURLをまとめてクリップボードにコピーできます。
-- コピーしたURLをNotebookMLのソースとして貼り付けてください。
+- コピーしたURLをNotebookLMのソースとして貼り付けてください。
 - ユーザーが「Copy All to Clipboard」ボタンをクリックすると、リスト内のURLが改行区切りのテキストとしてクリップボードに書き込まれます。
 
 ```mermaid

@@ -28,6 +28,19 @@ async function autoScrollAndExtract(maxCount, sendResponse) {
   const videoMap = new Map();
 
   while (noChangeCount < maxNoChange) {
+    // Check for visibility - PAUSE if hidden
+    if (document.hidden) {
+      // Notify specifically about pause state
+      chrome.runtime.sendMessage({ action: "scrollPaused" });
+
+      // Check for stop condition even while paused
+      if (!isScrolling) break;
+
+      // Wait a bit to avoid busy loop, then continue
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      continue;
+    }
+
     // Current grab
     const currentVideos = extractVideoURLs();
     currentVideos.forEach(v => {
@@ -125,127 +138,135 @@ function extractVideoURLs() {
 
   // Specific selectors for Video Item Components
   const itemSelectors = [
-    'ytd-rich-item-renderer',      // Channel Videos (Grid view container)
-    'ytd-rich-grid-media',         // Channel Videos (Actual item)
+    'ytd-rich-item-renderer',      // Channel/Home Videos
+    'ytd-rich-grid-media',         // Channel Videos (Inner)
     'ytd-video-renderer',          // Search Results
     'ytd-grid-video-renderer',     // Old Grid layouts
-    'ytd-playlist-video-renderer', // Playlist items (search or channel)
-    'ytd-playlist-panel-video-renderer', // Watch page playlist panel items
-    'ytd-rich-grid-slim-media',    // Shorts Grid Item
-    'ytd-reel-item-renderer'       // Shorts Reel Item
+    'ytd-playlist-video-renderer', // Playlist items
+    'ytd-playlist-panel-video-renderer', // Watch page playlist
+    'ytd-rich-grid-slim-media',    // Shorts Grid
+    'ytd-reel-item-renderer',      // Shorts Reel
+    'yt-lockup-view-model'         // NEW: Generic container often used in recent updates
   ];
 
-  // Determine search scope to exclude sidebars/unrelated suggestions
+  // Determine search scope
   let searchRoots = [];
-
   if (window.location.pathname.startsWith('/watch')) {
-    // On Watch page: Only look in Playlist panel (if exists)
     const playlist = document.querySelector('ytd-playlist-panel-renderer');
     if (playlist) searchRoots.push(playlist);
   } else if (window.location.pathname.startsWith('/shorts')) {
-    // On Shorts Player page: No list scanning, single video only via button
     return [];
-  } else {
-    // Channel/Search/Home: Look in properties that usually hold the main content
-    const primary = document.querySelector('#primary');
-    if (primary) searchRoots.push(primary);
   }
 
-  // Fallback: if no specific root found (unlikely), search document but warn? 
-  // actually better to find nothing than garbage.
-  if (searchRoots.length === 0) return [];
+  // ALWAYS add generic containers because sometimes specific ones (like playlist panel) 
+  // might not cover everything, or we are in a mixed state.
+  // CRITICAL FIX: Use querySelectorAll because SPA navigation leaves old hidden #primary elements.
+  const primaries = document.querySelectorAll('#primary');
+  const contents = document.querySelectorAll('#contents');
+  searchRoots.push(...Array.from(primaries));
+  searchRoots.push(...Array.from(contents));
+
+  if (searchRoots.length === 0) {
+    // Fallback to body if main containers aren't found
+    searchRoots.push(document.body);
+  }
 
   const items = [];
   searchRoots.forEach(root => {
+    // Query all potential items
     items.push(...root.querySelectorAll(itemSelectors.join(',')));
   });
 
   items.forEach(item => {
-    // Check if the item is actually visible to the user
-    if (!(item.offsetWidth > 0 && item.offsetHeight > 0)) {
-      return;
-    }
+    // Visibility check
+    if (!(item.offsetWidth > 0 && item.offsetHeight > 0)) return;
 
-    // Robust title and link detection
-    // First try to find a dedicated title element
-    const titleElem = item.querySelector('#video-title, #video-title-link');
+    // === ROBUST EXTRACTION STRATEGY ===
 
-    // Also skip items that definitely don't have a title (e.g. ad slots or empty grid spacers)
-    if (!titleElem || !titleElem.innerText.trim()) {
-      // Small exception: Shorts might have dedicated layout
-      if (!item.querySelector('a.shortsLockupViewModelHostEndpoint')) {
-        return;
+    // 1. Try to find the Main Link (Video URL)
+    // Priorities: #video-title-link -> #video-title -> a.ytd-thumbnail -> any link with /watch?v=
+    let link = item.querySelector('a#video-title-link, a#video-title, a.shortsLockupViewModelHostEndpoint, a#thumbnail');
+
+    // Fallback: search ALL generic links if specific IDs failed
+    if (!link) {
+      const allLinks = item.querySelectorAll('a[href]');
+      for (const a of allLinks) {
+        if (a.href.includes('/watch?v=') || a.href.includes('/shorts/')) {
+          link = a;
+          break;
+        }
       }
     }
 
-    let link = null;
+    if (!link || !link.href) return;
 
-    // If the title element is itself an anchor (a tag), use it
-    if (titleElem && titleElem.tagName === 'A') {
-      link = titleElem;
-    } else {
-      // Otherwise look for the main link (often #video-title-link, #wc-endpoint for playlists, or fall back to #thumbnail)
-      // Added a.shortsLockupViewModelHostEndpoint for Shorts
-      link = item.querySelector('a#video-title-link, a#wc-endpoint, a#thumbnail, a.shortsLockupViewModelHostEndpoint');
-    }
+    try {
+      const urlObj = new URL(link.href);
+      let videoId = null;
 
-    if (link && link.href) {
-      try {
-        const urlObj = new URL(link.href);
-        let videoId = null;
-
-        if (urlObj.searchParams.has('v')) {
-          videoId = urlObj.searchParams.get('v');
-        } else if (urlObj.pathname.startsWith('/shorts/')) {
-          videoId = urlObj.pathname.split('/')[2];
-        }
-
-        if (videoId) {
-          const cleanUrl = `https://www.youtube.com/watch?v=${videoId}`;
-
-          // Avoid duplicates
-          if (!videoMap.has(cleanUrl)) {
-            // Extract Title
-            let titleText = "";
-
-            // Shorts specific title extraction
-            if (link.classList.contains('shortsLockupViewModelHostEndpoint')) {
-              titleText = link.getAttribute('aria-label') || link.innerText;
-              // Clean up " - Play Short" suffix found in aria-label sometimes
-              titleText = titleText.replace(/ - \d+ seconds - Play Short| - Play Short/g, '');
-            } else {
-              if (titleElem) {
-                titleText = titleElem.getAttribute('title') || titleElem.innerText;
-              } else if (link) {
-                titleText = link.getAttribute('title') || link.innerText;
-              }
-            }
-            titleText = titleText.trim();
-
-            const thumbnail = `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`;
-
-            let dateText = "";
-            const metadataLine = item.querySelector('#metadata-line, .ytd-video-meta-block');
-            if (metadataLine) {
-              const spans = metadataLine.querySelectorAll('span.ytd-video-meta-block');
-              if (spans.length >= 2) {
-                dateText = spans[1].innerText;
-              } else if (spans.length === 1) {
-                dateText = spans[0].innerText;
-              }
-            }
-
-            videoMap.set(cleanUrl, {
-              url: cleanUrl,
-              title: titleText,
-              thumbnail: thumbnail,
-              date: dateText
-            });
-          }
-        }
-      } catch (e) {
-        console.error("Invalid URL:", link.href);
+      if (urlObj.searchParams.has('v')) {
+        videoId = urlObj.searchParams.get('v');
+      } else if (urlObj.pathname.startsWith('/shorts/')) {
+        videoId = urlObj.pathname.split('/')[2];
       }
+
+      if (!videoId) return;
+
+      const cleanUrl = `https://www.youtube.com/watch?v=${videoId}`;
+
+      // Deduplicate
+      if (videoMap.has(cleanUrl)) return;
+
+      // 2. Extract Title
+      let titleText = "";
+
+      // Strategy A: Dedicated title element
+      const titleElem = item.querySelector('#video-title, #video-title-link, h3, h4');
+      if (titleElem && titleElem.innerText.trim()) {
+        titleText = titleElem.innerText;
+      }
+
+      // Strategy B: Title attribute on link
+      if (!titleText && link.title) {
+        titleText = link.title;
+      }
+
+      // Strategy C: Aria-label
+      if (!titleText && link.getAttribute('aria-label')) {
+        titleText = link.getAttribute('aria-label')
+          .replace(/ - \d+ (seconds|minutes|hours) - Play Short| - Play Short/g, '');
+      }
+
+      // Strategy D: Image alt text (last resort)
+      if (!titleText) {
+        const img = item.querySelector('img');
+        if (img && img.alt) titleText = img.alt;
+      }
+
+      // Cleanup
+      titleText = (titleText || "Unknown Video").trim();
+
+      // 3. Extract Meta (Date/Views)
+      let dateText = "";
+      const metadataLine = item.querySelector('#metadata-line, .ytd-video-meta-block');
+      if (metadataLine) {
+        // Usually the second span is the date (Views | Date)
+        const spans = metadataLine.querySelectorAll('span');
+        if (spans.length >= 2) dateText = spans[1].innerText;
+        else if (spans.length === 1) dateText = spans[0].innerText;
+      }
+
+      const thumbnail = `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`;
+
+      videoMap.set(cleanUrl, {
+        url: cleanUrl,
+        title: titleText,
+        thumbnail: thumbnail,
+        date: dateText
+      });
+
+    } catch (e) {
+      // Ignore invalid URLs
     }
   });
 

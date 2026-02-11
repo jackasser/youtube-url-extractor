@@ -1,10 +1,10 @@
 {
     "appName": {
-        "message": "YouTube URL Extractor for NotebookML",
+        "message": "NotebookLM YouTube Companion",
         "description": "The name of the application"
     },
     "appDesc": {
-        "message": "Extracts YouTube video URLs to a persistent side panel list.",
+        "message": "Extracts YouTube video URLs to a persistent side panel list for easy import into NotebookLM.",
         "description": "The description of the application"
     },
     "headerTitle": {
@@ -40,8 +40,8 @@
         "description": "Button to clear the list"
     },
     "notebookBtn": {
-        "message": "Open NotebookML",
-        "description": "Button to open NotebookML"
+        "message": "Open NotebookLM",
+        "description": "Button to open NotebookLM"
     },
     "selectAllBtn": {
         "message": "Select All",
@@ -113,6 +113,10 @@
     "statusScanningWaiting": {
         "message": "Scanning while scrolling. Please wait...",
         "description": "Scan waiting message"
+    },
+    "statusScanningPaused": {
+        "message": "Scanning paused (Tab hidden)...",
+        "description": "Status when scanning is paused because tab is in background"
     },
     "statusNoTab": {
         "message": "No active tab.",
