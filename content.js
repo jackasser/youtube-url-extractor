@@ -1,95 +1,142 @@
-// Global flag for controlling auto-scrolling
+// Global state for controlling auto-scrolling
 let isScrolling = false;
+let scrollToken = 0;
 
-// Listen for messages from the popup
+// Timing for the auto-scroll loop.
+// We poll for growth instead of sleeping a flat interval, so a page that only
+// has a handful of videos finishes in well under a second per step.
+const SCROLL_MAX_WAIT = 1500; // Max wait for new content after a scroll step
+const SCROLL_POLL = 150;      // How often we re-check the page height
+const MAX_NO_GROWTH = 2;      // Consecutive bottom hits with no growth => end of list
+const MAX_STALL = 10;         // Safety net when we can never reach the bottom
+const PAUSE_POLL = 1000;      // Re-check interval while the tab is hidden
+
+// Listen for messages from the side panel
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === "getURLs") {
-    const urls = extractVideoURLs();
-    sendResponse({ urls: urls });
+    sendResponse({ urls: extractVideoURLs() });
   } else if (request.action === "getThisVideo") {
-    const video = extractCurrentVideo();
-    sendResponse({ video: video });
+    sendResponse({ video: extractCurrentVideo() });
   } else if (request.action === "startAutoScroll") {
+    if (isScrolling) {
+      sendResponse({ status: "busy" });
+      return;
+    }
     isScrolling = true;
-    autoScrollAndExtract(request.maxCount, sendResponse);
-    return true; // Keep message channel open for async response
+    const token = ++scrollToken;
+    // Acknowledge immediately and push the result later via "scrollComplete".
+    // Holding the message port open for the whole scroll used to time out on
+    // short pages, where detecting the end of the list takes longer than
+    // collecting the videos themselves.
+    sendResponse({ status: "started", token: token });
+    autoScrollAndExtract(request.maxCount, token);
   } else if (request.action === "stopAutoScroll") {
     isScrolling = false;
     sendResponse({ status: "stopping" });
   }
 });
 
-async function autoScrollAndExtract(maxCount, sendResponse) {
-  let lastHeight = document.documentElement.scrollHeight;
-  let noChangeCount = 0;
-  const maxNoChange = 5; // Stop after 5 checks with no height change
-  const scrollInterval = 1500; // 1.5 seconds wait for content loading
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
 
+// Fire-and-forget push to the side panel. Swallows the "receiving end does not
+// exist" error that happens whenever the panel is closed mid-scan.
+function notify(message) {
+  try {
+    chrome.runtime.sendMessage(message, () => void chrome.runtime.lastError);
+  } catch (e) {
+    // Extension context invalidated (e.g. after an extension reload).
+  }
+}
+
+// True once this run has been superseded or stopped by the user.
+function isCancelled(token) {
+  return !isScrolling || scrollToken !== token;
+}
+
+function isAtPageBottom() {
+  return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+}
+
+// Resolves as soon as the page grows, or after SCROLL_MAX_WAIT at the latest.
+async function waitForGrowth(previousHeight, token) {
+  const deadline = Date.now() + SCROLL_MAX_WAIT;
+  while (Date.now() < deadline) {
+    await sleep(SCROLL_POLL);
+    if (isCancelled(token)) return false;
+    if (document.documentElement.scrollHeight > previousHeight) return true;
+  }
+  return false;
+}
+
+async function autoScrollAndExtract(maxCount, token) {
   const videoMap = new Map();
+  let noGrowthCount = 0;
+  let stallCount = 0;
+  // Overwritten below unless the user stops the run or starts a new one.
+  let reason = "stopped";
 
-  while (noChangeCount < maxNoChange) {
-    // Check for visibility - PAUSE if hidden
+  const collect = () => {
+    for (const video of extractVideoURLs()) {
+      if (maxCount > 0 && videoMap.size >= maxCount) break;
+      if (!videoMap.has(video.url)) videoMap.set(video.url, video);
+    }
+  };
+
+  while (!isCancelled(token)) {
+    // Pause (never abort) while the tab is hidden: YouTube stops loading new
+    // items in background tabs, which would look like the end of the list.
     if (document.hidden) {
-      // Notify specifically about pause state
-      chrome.runtime.sendMessage({ action: "scrollPaused" });
-
-      // Check for stop condition even while paused
-      if (!isScrolling) break;
-
-      // Wait a bit to avoid busy loop, then continue
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      notify({ action: "scrollPaused" });
+      await sleep(PAUSE_POLL);
       continue;
     }
 
-    // Current grab
-    const currentVideos = extractVideoURLs();
-    currentVideos.forEach(v => {
-      if (!videoMap.has(v.url)) {
-        if (maxCount > 0 && videoMap.size >= maxCount) return;
-        videoMap.set(v.url, v);
-      }
-    });
+    collect();
+    notify({ action: "scrollProgress", count: videoMap.size });
 
-    // Notify Progress (optional, but good for UI)
-    chrome.runtime.sendMessage({
-      action: "scrollProgress",
-      count: videoMap.size
-    });
-
-    // Check if we reached the limit
     if (maxCount > 0 && videoMap.size >= maxCount) {
+      reason = "limit";
       break;
     }
 
-    // Scroll down
-    window.scrollTo(0, document.documentElement.scrollHeight);
-    await new Promise(resolve => setTimeout(resolve, scrollInterval));
-
-    // Check if we were told to stop manually
-    if (!isScrolling) {
+    if (noGrowthCount >= MAX_NO_GROWTH) {
+      reason = "end";
       break;
     }
 
-    let newHeight = document.documentElement.scrollHeight;
-    if (newHeight === lastHeight) {
-      noChangeCount++;
+    const previousHeight = document.documentElement.scrollHeight;
+    window.scrollTo(0, previousHeight);
+
+    if (await waitForGrowth(previousHeight, token)) {
+      noGrowthCount = 0;
+      stallCount = 0;
+    } else if (isAtPageBottom()) {
+      // Bottom reached and nothing more loaded - this looks like the end.
+      noGrowthCount++;
+    } else if (++stallCount >= MAX_STALL) {
+      // We can neither grow nor reach the bottom; treat it as the end rather
+      // than looping forever.
+      reason = "end";
+      break;
     } else {
-      noChangeCount = 0;
-      lastHeight = newHeight;
+      await sleep(SCROLL_POLL);
     }
   }
 
-  // Final grab after last scroll (respecting maxCount)
-  const finalVideos = extractVideoURLs();
-  finalVideos.forEach(v => {
-    if (!videoMap.has(v.url)) {
-      if (maxCount > 0 && videoMap.size >= maxCount) return;
-      videoMap.set(v.url, v);
-    }
-  });
+  collect();
 
-  isScrolling = false;
-  sendResponse({ urls: Array.from(videoMap.values()) });
+  // Only tear down the shared flag if this run is still the current one.
+  if (scrollToken === token) {
+    isScrolling = false;
+    notify({
+      action: "scrollComplete",
+      token: token,
+      reason: reason,
+      urls: Array.from(videoMap.values())
+    });
+  }
 }
 
 function extractCurrentVideo() {
@@ -158,23 +205,22 @@ function extractVideoURLs() {
     return [];
   }
 
-  // ALWAYS add generic containers because sometimes specific ones (like playlist panel) 
+  // ALWAYS add generic containers because sometimes specific ones (like playlist panel)
   // might not cover everything, or we are in a mixed state.
   // CRITICAL FIX: Use querySelectorAll because SPA navigation leaves old hidden #primary elements.
-  const primaries = document.querySelectorAll('#primary');
-  const contents = document.querySelectorAll('#contents');
-  searchRoots.push(...Array.from(primaries));
-  searchRoots.push(...Array.from(contents));
+  searchRoots.push(...document.querySelectorAll('#primary, #contents'));
 
   if (searchRoots.length === 0) {
     // Fallback to body if main containers aren't found
     searchRoots.push(document.body);
   }
 
-  const items = [];
+  // #contents lives inside #primary, so the roots overlap and the same item can
+  // be matched several times. Collect into a Set to walk each item only once.
+  const selector = itemSelectors.join(',');
+  const items = new Set();
   searchRoots.forEach(root => {
-    // Query all potential items
-    items.push(...root.querySelectorAll(itemSelectors.join(',')));
+    root.querySelectorAll(selector).forEach(item => items.add(item));
   });
 
   items.forEach(item => {
