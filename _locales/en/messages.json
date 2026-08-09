@@ -80,14 +80,62 @@
         "message": "Getting video...",
         "description": "Status when single fetching"
     },
-    "statusScanningComplete": {
-        "message": "Complete: Found $COUNT$ videos",
-        "description": "Scan complete status",
+    "statusScanCompleteEnd": {
+        "message": "Done: $FOUND$ videos (reached end of page / $ADDED$ new)",
+        "description": "Status when the scan reached the end of the page",
+        "placeholders": {
+            "found": {
+                "content": "$1"
+            },
+            "added": {
+                "content": "$2"
+            }
+        }
+    },
+    "statusScanCompleteLimit": {
+        "message": "Done: $FOUND$ videos (limit reached / $ADDED$ new)",
+        "description": "Status when the scan hit the configured limit",
+        "placeholders": {
+            "found": {
+                "content": "$1"
+            },
+            "added": {
+                "content": "$2"
+            }
+        }
+    },
+    "statusScanCompleteStopped": {
+        "message": "Stopped: $FOUND$ videos ($ADDED$ new)",
+        "description": "Status when the user stopped the scan",
+        "placeholders": {
+            "found": {
+                "content": "$1"
+            },
+            "added": {
+                "content": "$2"
+            }
+        }
+    },
+    "statusCopyFailed": {
+        "message": "Failed to copy to clipboard.",
+        "description": "Error shown when the clipboard write fails"
+    },
+    "statusScanInterrupted": {
+        "message": "Scan interrupted. Please reload the YouTube page.",
+        "description": "Error when the content script stops responding"
+    },
+    "limitSuffixMax": {
+        "message": " (max $COUNT$)",
+        "description": "Suffix describing the configured limit",
         "placeholders": {
             "count": {
                 "content": "$1"
             }
         }
+    },
+    "limitSuffixUnlimited": {
+        "message": " (unlimited)",
+        "description": "Suffix used when no limit is set"
     },
     "statusScanningProgress": {
         "message": "Scrolling... ($COUNT$$LIMIT$ videos)",
@@ -129,10 +177,6 @@
     "statusScanCancelled": {
         "message": "Scan cancelled by Clear.",
         "description": "Status when clear interrupts scan"
-    },
-    "statusReload": {
-        "message": "Error: Reload the YouTube page first.",
-        "description": "General reload error"
     },
     "statusNoVideos": {
         "message": "No videos found on this page.",

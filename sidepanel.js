@@ -14,10 +14,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const scrollExtractBtn = document.getElementById('scrollExtractBtn');
     const stopBtn = document.getElementById('stopBtn');
     const maxCountInput = document.getElementById('maxCountInput');
+    const countBadge = document.getElementById('countBadge');
+    const progressWrap = document.getElementById('progressWrap');
+    const progressBar = document.getElementById('progressBar');
+
+    // How long we tolerate silence from the content script during a scroll run
+    const SCROLL_SILENCE_TIMEOUT = 30000;
 
     let savedVideos = [];
     let isScanning = false;
     let pendingClear = false;
+    let scrollWatchdog = null;
 
     // Load saved videos from storage on startup
     chrome.storage.local.get(['videos'], (result) => {
@@ -35,7 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const key = item.getAttribute('data-i18n');
             const message = chrome.i18n.getMessage(key);
             if (message) {
-                item.innerHTML = message; // Use innerHTML to allow simple formatting like <br> if needed
+                item.textContent = message;
             }
 
             // Also localize titles/tooltips if data-i18n-title exists
@@ -125,7 +132,29 @@ document.addEventListener('DOMContentLoaded', () => {
             copyBtn.textContent = chrome.i18n.getMessage('copyBtnCount', [selectedCount.toString()]);
             copyBtn.disabled = selectedCount === 0;
         }
-        statusDiv.textContent = chrome.i18n.getMessage('statusListCount', [savedVideos.length.toString()]);
+        // The badge carries the list count now, so the status line stays free
+        // for whatever actually just happened.
+        countBadge.textContent = savedVideos.length.toString();
+        countBadge.title = chrome.i18n.getMessage('statusListCount', [savedVideos.length.toString()]);
+    }
+
+    function showProgress(maxCount) {
+        progressWrap.hidden = false;
+        // Without a limit we have no total to measure against, so the bar
+        // animates instead of filling.
+        progressWrap.classList.toggle('indeterminate', maxCount <= 0);
+        progressBar.style.width = maxCount > 0 ? '0%' : '';
+    }
+
+    function updateProgress(count, maxCount) {
+        if (maxCount <= 0) return;
+        progressBar.style.width = Math.min(100, Math.round((count / maxCount) * 100)) + '%';
+    }
+
+    function hideProgress() {
+        progressWrap.hidden = true;
+        progressWrap.classList.remove('indeterminate');
+        progressBar.style.width = '0%';
     }
 
     // Helper to send message with timeout, better error handling, and AUTO-INJECTION
@@ -211,8 +240,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     ? newVideos.map(url => ({ url, title: 'Unknown', thumbnail: '' }))
                     : newVideos;
 
+                const knownUrls = new Set(savedVideos.map(sv => sv.url));
                 normalized.forEach(v => {
-                    if (!savedVideos.some(sv => sv.url === v.url)) {
+                    if (!knownUrls.has(v.url)) {
+                        knownUrls.add(v.url);
                         savedVideos.push({ ...v, selected: true });
                         addedCount++;
                     }
@@ -301,15 +332,96 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const textToCopy = selectedUrls.join('\n');
         navigator.clipboard.writeText(textToCopy).then(() => {
-            const originalText = copyBtn.textContent;
             copyBtn.textContent = chrome.i18n.getMessage('copyBtnCopied');
-            copyBtn.style.backgroundColor = '#28a745';
+            copyBtn.classList.add('btn-copied');
             setTimeout(() => {
                 updateButtonState();
-                copyBtn.style.backgroundColor = '';
+                copyBtn.classList.remove('btn-copied');
             }, 2000);
+        }).catch(error => {
+            console.error('Copy failed:', error);
+            statusDiv.textContent = chrome.i18n.getMessage('statusCopyFailed');
         });
     });
+
+    function formatLimitSuffix(maxCount) {
+        return maxCount > 0
+            ? chrome.i18n.getMessage('limitSuffixMax', [maxCount.toString()])
+            : chrome.i18n.getMessage('limitSuffixUnlimited');
+    }
+
+    function clearScrollWatchdog() {
+        if (scrollWatchdog !== null) {
+            clearTimeout(scrollWatchdog);
+            scrollWatchdog = null;
+        }
+    }
+
+    // The content script reports progress at least once per scroll step. If it
+    // goes silent for this long, the tab was navigated away or reloaded and no
+    // "scrollComplete" will ever arrive.
+    function armScrollWatchdog() {
+        clearScrollWatchdog();
+        scrollWatchdog = setTimeout(() => {
+            finishScrollRun(null, chrome.i18n.getMessage('statusScanInterrupted'));
+        }, SCROLL_SILENCE_TIMEOUT);
+    }
+
+    // Single exit point for an auto-scroll run: restores the UI and merges the
+    // result. Safe to call twice (the watchdog and the result can race).
+    function finishScrollRun(result, errorMessage) {
+        if (!isScanning) return;
+
+        isScanning = false;
+        clearScrollWatchdog();
+        hideProgress();
+        scrollExtractBtn.style.display = 'inline-block';
+        stopBtn.style.display = 'none';
+        scanBtn.disabled = false;
+
+        if (errorMessage) {
+            statusDiv.textContent = errorMessage;
+            renderList();
+            return;
+        }
+
+        if (pendingClear) {
+            statusDiv.textContent = chrome.i18n.getMessage('statusScanCancelled');
+            renderList();
+            return;
+        }
+
+        const foundVideos = (result && result.urls) || [];
+        const knownUrls = new Set(savedVideos.map(v => v.url));
+        let addedCount = 0;
+
+        foundVideos.forEach(v => {
+            if (!knownUrls.has(v.url)) {
+                knownUrls.add(v.url);
+                savedVideos.push({ ...v, selected: true });
+                addedCount++;
+            }
+        });
+
+        saveVideos();
+        renderList();
+
+        if (foundVideos.length === 0) {
+            statusDiv.textContent = chrome.i18n.getMessage('statusNoVideos');
+            return;
+        }
+
+        // Say WHY we stopped: hitting the end of a short page with 10 of the
+        // requested 100 videos is a success, not a failure.
+        const reasonKey = result.reason === 'limit' ? 'statusScanCompleteLimit'
+            : result.reason === 'stopped' ? 'statusScanCompleteStopped'
+                : 'statusScanCompleteEnd';
+
+        statusDiv.textContent = chrome.i18n.getMessage(reasonKey, [
+            foundVideos.length.toString(),
+            addedCount.toString()
+        ]);
+    }
 
     // Auto-scroll and extract logic
     scrollExtractBtn.addEventListener('click', async () => {
@@ -320,12 +432,11 @@ document.addEventListener('DOMContentLoaded', () => {
         // UI toggle: show stop button, hide extract button
         scrollExtractBtn.style.display = 'none';
         stopBtn.style.display = 'inline-block';
-        const refreshBtn = scanBtn;
-        refreshBtn.disabled = true;
+        scanBtn.disabled = true;
 
         const maxCount = parseInt(maxCountInput.value, 10) || 0;
-        const limitText = maxCount > 0 ? ` (上限 ${maxCount}件)` : ' (無制限)';
-        statusDiv.textContent = chrome.i18n.getMessage('statusScanningStarted', [limitText]);
+        statusDiv.textContent = chrome.i18n.getMessage('statusScanningStarted', [formatLimitSuffix(maxCount)]);
+        showProgress(maxCount);
         urlList.innerHTML = `<li class="empty-message">${chrome.i18n.getMessage('statusScanningWaiting')}</li>`;
 
         try {
@@ -339,43 +450,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error(chrome.i18n.getMessage('statusNotYouTube'));
             }
 
-            const response = await sendMessageWithRetry(tabs[0].id, {
+            armScrollWatchdog();
+
+            // This only acknowledges the request. Scrolling a page to its end
+            // takes far longer than any sane message timeout, so the videos
+            // arrive later as a "scrollComplete" push.
+            const ack = await sendMessageWithRetry(tabs[0].id, {
                 action: "startAutoScroll",
                 maxCount: maxCount
             });
 
-            if (pendingClear) {
-                statusDiv.textContent = chrome.i18n.getMessage('statusScanCancelled');
-                return;
+            if (!ack || (ack.status !== 'started' && ack.status !== 'busy')) {
+                throw new Error(chrome.i18n.getMessage('statusScanInterrupted'));
             }
-
-            if (response && response.urls) {
-                const newVideos = response.urls;
-                let addedCount = 0;
-
-                newVideos.forEach(v => {
-                    if (!savedVideos.some(sv => sv.url === v.url)) {
-                        savedVideos.push({ ...v, selected: true });
-                        addedCount++;
-                    }
-                });
-
-                saveVideos();
-                renderList();
-                statusDiv.textContent = chrome.i18n.getMessage('statusScanningComplete', [newVideos.length.toString()]);
-            } else {
-                statusDiv.textContent = chrome.i18n.getMessage('statusNoVideos');
-            }
-
         } catch (error) {
             console.error('Auto-scan failed:', error);
-            statusDiv.textContent = error.message;
-            renderList(); // Restore list on error
-        } finally {
-            isScanning = false;
-            scrollExtractBtn.style.display = 'inline-block';
-            stopBtn.style.display = 'none';
-            refreshBtn.disabled = false;
+            finishScrollRun(null, error.message);
         }
     });
 
@@ -391,14 +481,21 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Listen for progress messages from content script
+    // Listen for progress and completion messages from the content script
     chrome.runtime.onMessage.addListener((request) => {
         if (request.action === "scrollProgress") {
+            if (!isScanning) return;
+            armScrollWatchdog();
             const maxCount = parseInt(maxCountInput.value, 10) || 0;
             const limitText = maxCount > 0 ? ` / ${maxCount}` : '';
             statusDiv.textContent = chrome.i18n.getMessage('statusScanningProgress', [request.count.toString(), limitText]);
+            updateProgress(request.count, maxCount);
         } else if (request.action === "scrollPaused") {
+            if (!isScanning) return;
+            armScrollWatchdog();
             statusDiv.textContent = chrome.i18n.getMessage('statusScanningPaused');
+        } else if (request.action === "scrollComplete") {
+            finishScrollRun(request, null);
         }
     });
 });

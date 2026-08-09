@@ -80,14 +80,62 @@
         "message": "動画を取得中...",
         "description": "単一動画取得中のステータス"
     },
-    "statusScanningComplete": {
-        "message": "完了: $COUNT$ 件の動画が見つかりました",
-        "description": "スキャン完了ステータス",
+    "statusScanCompleteEnd": {
+        "message": "完了: $FOUND$ 件 (ページの最後まで取得 / 新規 $ADDED$ 件)",
+        "description": "ページ末尾まで到達して完了した場合のステータス",
+        "placeholders": {
+            "found": {
+                "content": "$1"
+            },
+            "added": {
+                "content": "$2"
+            }
+        }
+    },
+    "statusScanCompleteLimit": {
+        "message": "完了: $FOUND$ 件 (上限に到達 / 新規 $ADDED$ 件)",
+        "description": "指定した上限に達して完了した場合のステータス",
+        "placeholders": {
+            "found": {
+                "content": "$1"
+            },
+            "added": {
+                "content": "$2"
+            }
+        }
+    },
+    "statusScanCompleteStopped": {
+        "message": "停止しました: $FOUND$ 件 (新規 $ADDED$ 件)",
+        "description": "ユーザーが停止した場合のステータス",
+        "placeholders": {
+            "found": {
+                "content": "$1"
+            },
+            "added": {
+                "content": "$2"
+            }
+        }
+    },
+    "statusCopyFailed": {
+        "message": "クリップボードへのコピーに失敗しました。",
+        "description": "コピー失敗時のエラー"
+    },
+    "statusScanInterrupted": {
+        "message": "スキャンが中断されました。ページを再読み込みしてください。",
+        "description": "コンテンツスクリプトからの応答が途絶えた場合のエラー"
+    },
+    "limitSuffixMax": {
+        "message": " (上限 $COUNT$ 件)",
+        "description": "上限件数の補足テキスト",
         "placeholders": {
             "count": {
                 "content": "$1"
             }
         }
+    },
+    "limitSuffixUnlimited": {
+        "message": " (無制限)",
+        "description": "上限なしの場合の補足テキスト"
     },
     "statusScanningProgress": {
         "message": "自動スクロール中... ($COUNT$$LIMIT$件)",
@@ -129,10 +177,6 @@
     "statusScanCancelled": {
         "message": "クリアによってスキャンがキャンセルされました。",
         "description": "スキャン中断時"
-    },
-    "statusReload": {
-        "message": "エラー: ページを再読み込みしてください。",
-        "description": "リロードが必要なエラー"
     },
     "statusNoVideos": {
         "message": "動画が見つかりませんでした。",
