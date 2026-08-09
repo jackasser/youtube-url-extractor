@@ -116,6 +116,10 @@
             }
         }
     },
+    "statusCopyFailed": {
+        "message": "Failed to copy to clipboard.",
+        "description": "Error shown when the clipboard write fails"
+    },
     "statusScanInterrupted": {
         "message": "Scan interrupted. Please reload the YouTube page.",
         "description": "Error when the content script stops responding"

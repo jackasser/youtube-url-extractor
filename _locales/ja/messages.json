@@ -116,6 +116,10 @@
             }
         }
     },
+    "statusCopyFailed": {
+        "message": "クリップボードへのコピーに失敗しました。",
+        "description": "コピー失敗時のエラー"
+    },
     "statusScanInterrupted": {
         "message": "スキャンが中断されました。ページを再読み込みしてください。",
         "description": "コンテンツスクリプトからの応答が途絶えた場合のエラー"

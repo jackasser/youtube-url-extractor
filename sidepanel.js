@@ -14,6 +14,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const scrollExtractBtn = document.getElementById('scrollExtractBtn');
     const stopBtn = document.getElementById('stopBtn');
     const maxCountInput = document.getElementById('maxCountInput');
+    const countBadge = document.getElementById('countBadge');
+    const progressWrap = document.getElementById('progressWrap');
+    const progressBar = document.getElementById('progressBar');
 
     // How long we tolerate silence from the content script during a scroll run
     const SCROLL_SILENCE_TIMEOUT = 30000;
@@ -39,7 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const key = item.getAttribute('data-i18n');
             const message = chrome.i18n.getMessage(key);
             if (message) {
-                item.innerHTML = message; // Use innerHTML to allow simple formatting like <br> if needed
+                item.textContent = message;
             }
 
             // Also localize titles/tooltips if data-i18n-title exists
@@ -129,7 +132,29 @@ document.addEventListener('DOMContentLoaded', () => {
             copyBtn.textContent = chrome.i18n.getMessage('copyBtnCount', [selectedCount.toString()]);
             copyBtn.disabled = selectedCount === 0;
         }
-        statusDiv.textContent = chrome.i18n.getMessage('statusListCount', [savedVideos.length.toString()]);
+        // The badge carries the list count now, so the status line stays free
+        // for whatever actually just happened.
+        countBadge.textContent = savedVideos.length.toString();
+        countBadge.title = chrome.i18n.getMessage('statusListCount', [savedVideos.length.toString()]);
+    }
+
+    function showProgress(maxCount) {
+        progressWrap.hidden = false;
+        // Without a limit we have no total to measure against, so the bar
+        // animates instead of filling.
+        progressWrap.classList.toggle('indeterminate', maxCount <= 0);
+        progressBar.style.width = maxCount > 0 ? '0%' : '';
+    }
+
+    function updateProgress(count, maxCount) {
+        if (maxCount <= 0) return;
+        progressBar.style.width = Math.min(100, Math.round((count / maxCount) * 100)) + '%';
+    }
+
+    function hideProgress() {
+        progressWrap.hidden = true;
+        progressWrap.classList.remove('indeterminate');
+        progressBar.style.width = '0%';
     }
 
     // Helper to send message with timeout, better error handling, and AUTO-INJECTION
@@ -307,13 +332,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const textToCopy = selectedUrls.join('\n');
         navigator.clipboard.writeText(textToCopy).then(() => {
-            const originalText = copyBtn.textContent;
             copyBtn.textContent = chrome.i18n.getMessage('copyBtnCopied');
-            copyBtn.style.backgroundColor = '#28a745';
+            copyBtn.classList.add('btn-copied');
             setTimeout(() => {
                 updateButtonState();
-                copyBtn.style.backgroundColor = '';
+                copyBtn.classList.remove('btn-copied');
             }, 2000);
+        }).catch(error => {
+            console.error('Copy failed:', error);
+            statusDiv.textContent = chrome.i18n.getMessage('statusCopyFailed');
         });
     });
 
@@ -347,6 +374,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         isScanning = false;
         clearScrollWatchdog();
+        hideProgress();
         scrollExtractBtn.style.display = 'inline-block';
         stopBtn.style.display = 'none';
         scanBtn.disabled = false;
@@ -408,6 +436,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const maxCount = parseInt(maxCountInput.value, 10) || 0;
         statusDiv.textContent = chrome.i18n.getMessage('statusScanningStarted', [formatLimitSuffix(maxCount)]);
+        showProgress(maxCount);
         urlList.innerHTML = `<li class="empty-message">${chrome.i18n.getMessage('statusScanningWaiting')}</li>`;
 
         try {
@@ -460,6 +489,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const maxCount = parseInt(maxCountInput.value, 10) || 0;
             const limitText = maxCount > 0 ? ` / ${maxCount}` : '';
             statusDiv.textContent = chrome.i18n.getMessage('statusScanningProgress', [request.count.toString(), limitText]);
+            updateProgress(request.count, maxCount);
         } else if (request.action === "scrollPaused") {
             if (!isScanning) return;
             armScrollWatchdog();
