@@ -1,0 +1,12 @@
+# Packaged builds for the Chrome Web Store - attach these to a GitHub Release
+# instead of committing them.
+*.zip
+
+# Chrome Web Store signing key - must never be committed
+*.pem
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
